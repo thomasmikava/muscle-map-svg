@@ -1,0 +1,23 @@
+[
+  {"id":"front","label":"Front","yaw":0,"pitch":0},
+  {"id":"near_front_left","label":"Front-left 22.5°","yaw":22.5,"pitch":0},
+  {"id":"three_quarter_front","label":"Front-left 45°","yaw":45,"pitch":0},
+  {"id":"near_left_front","label":"Front-left 67.5°","yaw":67.5,"pitch":0},
+  {"id":"left_side","label":"Left side","yaw":90,"pitch":0},
+  {"id":"near_left_back","label":"Back-left 67.5°","yaw":112.5,"pitch":0},
+  {"id":"three_quarter_back","label":"Back-left 45°","yaw":135,"pitch":0},
+  {"id":"near_back_left","label":"Back-left 22.5°","yaw":157.5,"pitch":0},
+  {"id":"back","label":"Back","yaw":180,"pitch":0},
+  {"id":"near_back_right","label":"Back-right 22.5°","yaw":202.5,"pitch":0},
+  {"id":"three_quarter_back_right","label":"Back-right 45°","yaw":225,"pitch":0},
+  {"id":"near_right_back","label":"Back-right 67.5°","yaw":247.5,"pitch":0},
+  {"id":"right_side","label":"Right side","yaw":270,"pitch":0},
+  {"id":"near_right_front","label":"Front-right 67.5°","yaw":292.5,"pitch":0},
+  {"id":"three_quarter_front_right","label":"Front-right 45°","yaw":315,"pitch":0},
+  {"id":"near_front_right","label":"Front-right 22.5°","yaw":337.5,"pitch":0},
+  {"id":"pelvic_floor","label":"Pelvic floor cutaway","yaw":0,"pitch":76,"cutaway":true},
+  {"id":"breathing","label":"Rib cage and breathing cutaway","yaw":25,"pitch":-12,"cutaway":true},
+  {"id":"deep_neck","label":"Deep neck cutaway","yaw":140,"pitch":0,"cutaway":true},
+  {"id":"deep_spine","label":"Deep spine cutaway","yaw":157.5,"pitch":0,"cutaway":true},
+  {"id":"hip_adductors","label":"Hip adductors cutaway","yaw":0,"pitch":0,"cutaway":true}
+]

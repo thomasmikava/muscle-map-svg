@@ -1,0 +1,35 @@
+# Muscle Map SVG
+
+> JavaScript library for SVG muscle diagrams. All 42 precomputed views ship in the npm package. No Python or network service is needed for rendering.
+
+## Example
+
+Install muscle-map-svg. Use ESM or CommonJS. Keep the prepared view for repeated renders.
+
+```js
+import {loadView} from "muscle-map-svg";
+
+const view = await loadView("male-front");
+const config = {
+  highlights: {brachialis_left: 1, biceps_left: 0.7},
+  internal_muscles: {mode: "ghost", ghost_opacity: 0.2, highlighted_opacity: 0.75},
+  camera: {isolate: "arm_left", auto_frame: true},
+};
+const svgText = view.render(config);
+```
+
+## Choosing inputs
+
+- Use viewNames from muscle-map-svg to find angles. loadView(name) returns a Promise. For synchronous access use require("muscle-map-svg/views/male-front").getView().
+- Find selectors in view.ids. view.catalog.selectors maps selectors and aliases to muscle or group IDs. Expand view.catalog.groups recursively. Match leaf IDs with view.leaves for labels, side and cutaway. Left and right refer to the figure.
+- Check view.drawableIds for leaf IDs present at any depth. Try another angle or a named cutaway if missing. A present muscle can be hidden by other layers. Ghost mode reveals eligible deeper targets. Use internal_muscles.opacity_by_id for specific coverings.
+- Use highlight intensity 0–1, "primary", "secondary", "stabilizer" or {intensity: 1, color: "#ff8244"}. For separate heads set anatomy_grouping: {biceps: "separated"}.
+- Prefer view.mount(container, config) for DOM updates or view.drawing(config, {react: true}) for a tree of {name, attrs, children}. Each update takes a complete config.
+- In React 18+, import {Anatomy} from "muscle-map-svg/react" and use <Anatomy view="male-front" config={config} aria-label="Left arm" />. Pass a prepared view for SSR. onMuscleHover receives a muscle ID or null.
+- The atlas is illustrative. Preserve attribution and CC BY-SA 4.0 terms for distributed diagrams.
+
+## Links
+
+- [API and compiler](https://github.com/thomasmikava/muscle-map-svg/blob/main/docs/REFERENCE.md)
+- [Type definitions](https://github.com/thomasmikava/muscle-map-svg/blob/main/types/core.d.ts)
+- [Credits](https://github.com/thomasmikava/muscle-map-svg/blob/main/NOTICE.md)

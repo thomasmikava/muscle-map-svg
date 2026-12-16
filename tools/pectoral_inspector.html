@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pectoralis major · 3D reference</title>
+<style>
+  :root{font-family:system-ui,sans-serif;color:#1b3040;background:#eef0ec;color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0}
+  main{max-width:1180px;margin:auto;padding:24px}
+  header{margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+  h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.055em;margin:0;font-weight:680}
+  p{margin:7px 0;font-size:13px;line-height:1.45}
+  .layout{display:grid;grid-template-columns:minmax(226px,260px) minmax(0,1fr);gap:14px}
+  section,figure{background:#fbfcf8;border:1px solid #d6ded7;border-radius:12px;margin:0}
+  section{padding:15px 14px}
+  h2{font-size:13px;margin:0 0 9px;font-weight:690}
+  h2:not(:first-child){margin-top:17px}
+  label{display:flex;align-items:center;gap:7px;font-size:13px;margin:7px 0}
+  input{accent-color:#175c67;margin:0}
+  button,select{background:#fff;color:inherit;border:1px solid #d3dbd3;border-radius:6px;
+    font:inherit;font-size:12px;padding:6px 8px;cursor:pointer}
+  button[aria-pressed=true]{background:#194255;color:white;border-color:#194255}
+  .mark{width:10px;height:10px;display:inline-block;border-radius:3px;flex:none}
+  .buttons{display:flex;flex-wrap:wrap;gap:5px}
+  figure{min-height:570px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative}
+  canvas{display:block;width:100%;height:100%;min-height:520px;touch-action:none;cursor:grab;outline:0}
+  canvas:active{cursor:grabbing}
+  figcaption{padding:10px 14px;font-size:12px;color:#48626a;border-top:1px solid #e1e6df}
+  #status{position:absolute;top:15px;left:16px}
+  a{color:#145668}
+  @media(max-width:740px){main{padding:14px}.layout{grid-template-columns:1fr}figure{grid-row:1;min-height:420px}canvas{min-height:390px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Pectoralis major</h1><p id="modelNote">Full-resolution Z-Anatomy reference meshes</p></div>
+  <label>Model <select id="model">
+    <option value="male">Original atlas</option><option value="female">Female adaptation</option>
+  </select></label>
+</header>
+<div class="layout">
+<section aria-label="3D controls">
+  <h2>Portions</h2>
+  <div id="muscles"></div>
+  <h2>Surrounding anatomy</h2>
+  <div id="context"></div>
+  <h2>Breast tissue</h2>
+  <div id="breast"></div>
+  <p>Illustrative total volume. <a href="https://3d.nih.gov/entries/3DPX-020977">NIH 3D mammary gland</a></p>
+  <h2>Attachment markers</h2>
+  <div id="attachments"></div>
+  <h2>Camera</h2>
+  <div class="buttons" id="views">
+    <button type="button" data-view="front" aria-pressed="true">Front</button>
+    <button type="button" data-view="oblique" aria-pressed="false">Oblique</button>
+    <button type="button" data-view="side" aria-pressed="false">Side</button>
+    <button type="button" data-view="back" aria-pressed="false">Back</button>
+  </div>
+</section>
+<figure>
+  <canvas id="view" aria-label="Rotatable 3D pectoralis major with shoulder bones" tabindex="0"></canvas>
+  <p id="status" role="status"></p>
+  <figcaption>Drag or use the arrow keys to rotate. Scroll to zoom. Double-click to reset.</figcaption>
+</figure>
+</div>
+<p>Mesh and attachment annotations from <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (CC BY-SA 4.0), based on BodyParts3D. The female option uses the illustrative Fit Mit With deformation.</p>
+</main>
+<script type="application/json" id="data">@@MESH_DATA@@</script>
+<script type="module">
+const get = id => document.getElementById(id);
+const canvas = get("view");
+const gl = canvas.getContext("webgl2", {antialias: true});
+const atlas = JSON.parse(get("data").textContent);
+const rows = [
+  ["pectoralis_major_clavicular","Clavicular", "#ff997c", true, "muscles"],
+  ["pectoralis_major_sternocostal","Sternocostal", "#f6685b", true, "muscles"],
+  ["pectoralis_major_abdominal","Abdominal", "#c94553", true, "muscles"],
+  ["clavicle","Clavicles", "#d0d4c1", true, "context"],
+  ["humerus","Humeri", "#c8ceba", true, "context"],
+  ["deltoid_anterior","Anterior deltoids", "#638992", false, "context"],
+  ["external_oblique","External obliques", "#748c90", false, "context"],
+  ["pectoralis_minor","Pectoralis minor", "#bd8a53", false, "context"],
+  ["breast_tissue","Translucent breast envelope", "#edb095", false, "breast"],
+  ["clavicular_origin","Clavicular origin", "#4af0c8", false, "attachments"],
+  ["sternocostal_origin","Sternocostal origin", "#4ac6ed", false, "attachments"],
+  ["abdominal_origin","Abdominal origin", "#77e9f6", false, "attachments"],
+  ["humeral_insertion","Shared humeral insertion", "#ffe082", false, "attachments"],
+];
+const visible = new Set();
+let yaw = 0, pitch = 0, zoom = 1;
+let scene = [];
+const initial = new URL(location.href).searchParams;
+const presets = {front:[0,0], oblique:[35,9], side:[83,0], back:[180,0]};
+
+function addControls() {
+  for (const [key, label, color, enabled, section] of rows) {
+    const field = document.createElement("label");
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.checked = enabled || (section === "attachments" && initial.has("markers")) ||
+      (section === "breast" && initial.has("breast"));
+    toggle.id = "toggle-" + key;
+    if (toggle.checked) visible.add(key);
+    toggle.addEventListener("change", () => {
+      if (toggle.checked) visible.add(key);
+      else visible.delete(key);
+      draw();
+    });
+    const chip = document.createElement("span");
+    chip.className = "mark";
+    chip.style.background = color;
+    field.append(toggle, chip, label);
+    get(section).append(field);
+  }
+}
+
+function shader(type, source) {
+  const item = gl.createShader(type);
+  gl.shaderSource(item, source);
+  gl.compileShader(item);
+  if (!gl.getShaderParameter(item, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(item));
+  return item;
+}
+
+function programForScene() {
+  const program = gl.createProgram();
+  const vs = [
+    "#version 300 es","layout(location=0) in vec3 pos; layout(location=1) in vec3 normal;",
+    "uniform mat3 axes; uniform vec3 center; uniform vec2 extent; uniform float offset;",
+    "out vec3 n; out vec3 surface;",
+    "void main(){ vec3 p=axes*(pos-center); n=axes*normal; surface=p;",
+    "gl_Position=vec4(p.xy*extent,-p.z*2.2+offset,1.0); }",
+  ].join("\n");
+  const fs = [
+    "#version 300 es","precision highp float; in vec3 n; in vec3 surface;",
+    "uniform vec3 color; uniform float marker; uniform float opacity; out vec4 outColor;",
+    "void main(){ vec3 nn=normalize(n); if(!gl_FrontFacing) nn=-nn;",
+    "vec3 light=normalize(vec3(-0.46,0.72,0.60)); float lit=max(dot(nn,light),0.0);",
+    "float rim=pow(1.0-clamp(nn.z,0.0,1.0),2.0);",
+    "vec3 shaded=color*(0.53+0.45*lit)+0.085*rim;",
+    "outColor=vec4(mix(shaded,color,marker),opacity); }",
+  ].join("\n");
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  return program;
+}
+
+let program;
+let uniforms;
+function setModel() {
+  for (const mesh of scene) {
+    gl.deleteBuffer(mesh.buffer);
+    gl.deleteBuffer(mesh.indices);
+    gl.deleteVertexArray(mesh.array);
+  }
+  const name = get("model").value;
+  get("modelNote").textContent = name === "male" ?
+    "Full-resolution Z-Anatomy reference meshes" : "Female adaptation of the male atlas · proportions unverified";
+  get("toggle-breast_tissue").disabled = name !== "female";
+  scene = [];
+  for (const [key, , color, , section] of rows) {
+    for (const side of ["left", "right"]) {
+      const raw = atlas[name + "_" + key + "_" + side];
+      if (!raw) continue;
+      const mesh = new Float32Array(Uint8Array.from(atob(raw[0]), c => c.charCodeAt(0)).buffer);
+      const faces = new Uint32Array(Uint8Array.from(atob(raw[1]), c => c.charCodeAt(0)).buffer);
+      const array = gl.createVertexArray();
+      const buffer = gl.createBuffer();
+      gl.bindVertexArray(array);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+      const indices = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, faces, gl.STATIC_DRAW);
+      scene.push({key, color: [1,3,5].map(i => Number.parseInt(color.slice(i,i+2),16)/255),
+        marker: section === "attachments", transparent: section === "breast", size: faces.length, array, buffer, indices});
+    }
+  }
+  draw();
+}
+
+function draw() {
+  if (!gl || !program) return;
+  const w = Math.max(1, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)));
+  const h = Math.max(1, Math.round(canvas.clientHeight * Math.min(2, devicePixelRatio)));
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  gl.viewport(0,0,w,h);
+  gl.clearColor(0.983,0.988,0.973,1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(program);
+  const sy=Math.sin(yaw), cy=Math.cos(yaw), sp=Math.sin(pitch), cp=Math.cos(pitch);
+  gl.uniformMatrix3fv(uniforms.axes,false,[cy,-sy*sp,sy*cp,0,cp,sp,-sy,-cy*sp,cy*cp]);
+  const factor=Math.min(3.72,3.35*w/h)*zoom;
+  gl.uniform2f(uniforms.extent,factor*h/w,factor);
+  gl.uniform3f(uniforms.center,0,get("model").value === "male" ? 1.27 : 1.222,0.02);
+  function drawMesh(mesh) {
+    gl.bindVertexArray(mesh.array);
+    gl.uniform3fv(uniforms.color,mesh.color);
+    gl.uniform1f(uniforms.marker,Number(mesh.marker));
+    gl.uniform1f(uniforms.opacity,mesh.transparent ? 0.43 : 1);
+    gl.uniform1f(uniforms.offset,mesh.marker ? -0.0014 : 0);
+    gl.drawElements(gl.TRIANGLES, mesh.size, gl.UNSIGNED_INT, 0);
+  }
+  for (const mesh of scene) if (visible.has(mesh.key) && !mesh.transparent) drawMesh(mesh);
+  gl.enable(gl.BLEND);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  for (const mesh of scene) if (visible.has(mesh.key) && mesh.transparent) drawMesh(mesh);
+  gl.depthMask(true);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(null);
+}
+
+function orient(view) {
+  [yaw,pitch] = presets[view].map(value => value*Math.PI/180);
+  zoom = 1;
+  for (const button of get("views").children) button.setAttribute("aria-pressed", String(button.dataset.view===view));
+  draw();
+}
+
+function rotate(dx,dy) {
+  yaw-=dx*0.009;
+  pitch=Math.max(-1.24,Math.min(1.24,pitch+dy*0.009));
+  for (const button of get("views").children) button.setAttribute("aria-pressed","false");
+  draw();
+}
+
+try {
+  if (!gl) throw Error("WebGL 2 is unavailable. Use the static 3D preview.");
+  program=programForScene();
+  uniforms=Object.fromEntries(["axes","center","extent","color","marker","offset","opacity"]
+    .map(key=>[key,gl.getUniformLocation(program,key)]));
+  if (initial.get("model") === "female") get("model").value = "female";
+  addControls();
+  setModel();
+  if (presets[initial.get("angle")]) orient(initial.get("angle"));
+  get("model").addEventListener("change",setModel);
+  get("views").addEventListener("click",event=>{if(presets[event.target.dataset.view]) orient(event.target.dataset.view);});
+  canvas.addEventListener("pointerdown",event=>canvas.setPointerCapture(event.pointerId));
+  canvas.addEventListener("pointermove",event=>{if(canvas.hasPointerCapture(event.pointerId)) rotate(event.movementX,event.movementY);});
+  canvas.addEventListener("wheel",event=>{
+    event.preventDefault();
+    zoom=Math.min(3.5,Math.max(.55,zoom*Math.exp(-event.deltaY*0.001)));
+    draw();
+  },{passive:false});
+  canvas.addEventListener("keydown",event=>{
+    const deltas={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
+    if (deltas[event.key]) { event.preventDefault(); rotate(...deltas[event.key]); }
+  });
+  canvas.addEventListener("dblclick",()=>orient("front"));
+  new ResizeObserver(draw).observe(canvas);
+  document.body.dataset.ready="true";
+} catch(error) {
+  get("status").textContent=error.message;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "anatomy_grouping": {"abs": "separated", "abs.upper": "separated", "abs.lower": "separated"},
+  "highlights": {
+    "chest": "primary",
+    "deltoids": {"intensity": 1, "color": "#ec514c"},
+    "biceps": {"intensity": 1, "color": "#ec514c"},
+    "abs": {"intensity": 1, "color": "#ed5952"},
+    "external_oblique": {"intensity": 1, "color": "#d54c4c"},
+    "rectus_femoris": {"intensity": 1, "color": "#ed5952"},
+    "vastus_lateralis": {"intensity": 1, "color": "#d54c4c"}
+  },
+  "styling": {"width": 700, "height": 980, "inactive_fill": "hidden", "gap_px": 4}
+}

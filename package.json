@@ -1,0 +1,131 @@
+{
+  "name": "muscle-map-svg",
+  "version": "0.1.0",
+  "description": "Interactive muscle maps and SVG anatomy diagrams with 42 lazy-loaded views, configurable depth and optional React support",
+  "keywords": [
+    "anatomy",
+    "muscle",
+    "svg",
+    "exercise",
+    "fitness",
+    "react",
+    "visualization"
+  ],
+  "license": "(MIT AND CC-BY-SA-4.0)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thomasmikava/muscle-map-svg.git"
+  },
+  "homepage": "https://github.com/thomasmikava/muscle-map-svg#readme",
+  "bugs": {
+    "url": "https://github.com/thomasmikava/muscle-map-svg/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.mjs"
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.mts",
+        "default": "./dist/core.mjs"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      },
+      "default": "./dist/core.mjs"
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.mts",
+        "default": "./dist/react.mjs"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      },
+      "default": "./dist/react.mjs"
+    },
+    "./react-factory": {
+      "import": {
+        "types": "./dist/react-factory.d.mts",
+        "default": "./dist/react-factory.mjs"
+      },
+      "require": {
+        "types": "./dist/react-factory.d.cts",
+        "default": "./dist/react-factory.cjs"
+      },
+      "default": "./dist/react-factory.mjs"
+    },
+    "./views/*.json": "./dist/views/*.json",
+    "./views/*": {
+      "import": {
+        "types": "./dist/view.d.mts",
+        "default": "./dist/views/*.mjs"
+      },
+      "require": {
+        "types": "./dist/view.d.cts",
+        "default": "./dist/views/*.cjs"
+      },
+      "default": "./dist/views/*.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "core": [
+        "dist/core.d.mts"
+      ],
+      "react": [
+        "dist/react.d.mts"
+      ],
+      "react-factory": [
+        "dist/react-factory.d.mts"
+      ],
+      "views/*": [
+        "dist/view.d.mts"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "build": "node tools/build_package.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "build:studio": "node tools/build_anatomy_studio.mjs"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "NOTICE.md",
+    "docs/REFERENCE.md",
+    "llms.txt"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

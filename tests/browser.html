@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Muscle Map SVG browser integration test</title>
+<div id="first"></div><div id="second"></div>
+<output>pending</output>
+<script type="module">
+  import {parseView} from "../anatomy_svg/sdk/index.mjs";
+
+  function expect(condition, description) {
+    if (!condition) throw new Error(description);
+  }
+
+  try {
+    const source = await fetch("../views/male-front.json").then(response => response.text());
+    const view = parseView(source);
+    const first = view.mount(document.querySelector("#first"), {highlights: {biceps: 1}});
+    const second = view.mount(document.querySelector("#second"), {highlights: {chest: 1}});
+    const selector = '[data-anatomy-id="biceps_left"]';
+    const muscle = first.svg.querySelector(selector);
+    const path = muscle.firstElementChild;
+    expect(path.getTotalLength() > 100, "valid muscle geometry in Chromium SVG");
+    const silhouette = first.svg.querySelector("defs path");
+    expect(silhouette.getTotalLength() > 1000, "valid silhouette geometry");
+    const box = silhouette.getBBox();
+    expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= 1150 && box.y + box.height <= 1150,
+      "the fitted silhouette remains within the compiled body bounds");
+    const data = path.getAttribute("d");
+    first.update({highlights: {biceps: {intensity: 1, color: "#3399ff"}}});
+    expect(muscle === first.svg.querySelector(selector), "existing muscle node was retained");
+    expect(path.getAttribute("d") === data, "recoloring retained contour");
+    expect(muscle.getAttribute("fill") === "#3399ff", "intensity changed DOM fill");
+    expect(first.svg.querySelector("clipPath").id !== second.svg.querySelector("clipPath").id,
+      "independent clip IDs for two mounts");
+    first.update({styling: {rounding: 0}});
+    expect(first.svg.querySelector(selector).firstElementChild.getAttribute("d") !== data,
+      "rounding control refits the source contour");
+    const config = {highlights: {brachialis_left: 1}, internal_muscles: "ghost",
+      camera: {framing: "arm_left", auto_frame: true}};
+    first.update(config);
+    expect(first.toSVG() === view.render(config), "mounted SVG export matches one-shot export");
+    expect(second.svg.querySelector('[data-anatomy-id="chest_left"]').getAttribute("fill") === "#ff6054",
+      "other mounts are independent");
+    expect(first.svg.querySelector('[data-anatomy-id="biceps_left"][opacity]'), "ghost layer mounted");
+    const exportDoc = new DOMParser().parseFromString(first.toSVG(), "image/svg+xml");
+    expect(!exportDoc.querySelector("parsererror"), "standalone export parses as XML");
+    first.destroy();
+    expect(!document.querySelector("#first svg"), "mount removes its own SVG");
+    document.querySelector("output").textContent = "PASS";
+  } catch (error) {
+    document.querySelector("output").textContent = "FAIL " + error.message;
+  }
+</script>

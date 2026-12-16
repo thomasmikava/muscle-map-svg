@@ -1,0 +1,12 @@
+camera:
+  framing: arm_left
+  auto_frame: false
+highlights:
+  brachialis_left: primary
+internal_muscles:
+  mode: ghost
+  ghost_opacity: 0.22
+styling:
+  width: 720
+  height: 720
+  inactive_fill: hidden

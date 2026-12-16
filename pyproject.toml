@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muscle-map-svg"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+license = "MIT AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "NOTICE.md", "anatomy_svg/assets/*LICENSE*", "anatomy_svg/assets/ATTRIBUTION.txt"]
+dependencies = ["numpy>=2.2,<3", "numba>=0.63,<0.69", "PyYAML>=6,<7"]
+
+[project.scripts]
+muscle-map-svg = "anatomy_svg.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["anatomy_svg", "anatomy_svg.*"]
+
+[tool.setuptools.package-data]
+anatomy_svg = ["assets/*", "sdk/*"]

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy Studio</title>
+<style>
+  :root {
+    color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: #162c37;
+    background: #eeefea; --ink: #172f3b; --muted: #51656d; --line: #d9dfd7;
+    --surface: #fcfdfa; --accent: #a64037;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button, select, input:not([type="range"]):not([type="checkbox"]), textarea {
+    border: 1px solid var(--line); border-radius: 7px; background: #fff;
+  }
+  button { padding: 9px 12px; font-weight: 620; font-size: 13px; cursor: pointer; }
+  button:hover { background: #eef3ef; }
+  button.primary { background: var(--ink); border-color: var(--ink); color: white; }
+  button.primary:hover { background: #284c5f; }
+  button:disabled { opacity: .45; cursor: default; }
+  :is(button, select, input, textarea):focus-visible { outline: 2px solid #ad5449; outline-offset: 2px; }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1470px; margin: auto; padding: 15px 26px; display: flex; justify-content: space-between;
+    align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -.065em; line-height: 1; }
+  .actions { display: flex; gap: 8px; }
+  main { display: grid; grid-template-columns: 230px minmax(300px,1fr) minmax(302px,350px);
+    align-items: start; gap: 16px; max-width: 1470px; margin: 0 auto; padding: 18px 26px; }
+  .panel, .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+  .panel-body { padding: 15px; }
+  h2 { margin: 0; font-size: 14px; font-weight: 700; }
+  .section + .section { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 15px; }
+  .section h2 { margin-bottom: 11px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #region-focus { margin-top: 10px; }
+  .wide { grid-column: 1 / -1; }
+  .field { display: grid; gap: 5px; font-size: 12px; font-weight: 640; min-width: 0; }
+  select { width: 100%; padding: 7px 4px 7px 8px; font-size: 12px; min-height: 33px; }
+  .check { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 560; }
+  .check input { margin: 0; accent-color: var(--ink); }
+  .range { display: grid; grid-template-columns: 1fr auto; gap: 3px 7px; align-items: center; margin: 8px 0 10px; }
+  .range span, .range output { font-size: 12px; font-weight: 620; }
+  output { font-variant-numeric: lining-nums tabular-nums; }
+  .range output { color: var(--muted); }
+  input[type="range"] { width: 100%; margin: 3px 0 0; accent-color: var(--accent); }
+  .range input { grid-column: 1 / -1; }
+  details { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
+  summary { cursor: pointer; font-size: 12px; font-weight: 660; }
+  details .fields { margin-top: 10px; }
+  .stage { display: grid; grid-template-rows: auto minmax(460px, 1fr) auto; overflow: hidden; }
+  .stage-header { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; gap: 4px;
+    border-bottom: 1px solid var(--line); background: #fafbf7; min-height: 57px; }
+  .caption { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  #preview { display: grid; place-items: center; padding: 12px 18px; min-width: 0;
+    touch-action: pan-y; cursor: grab;
+    background: radial-gradient(ellipse at 52% 41%,#fff 38%,#f3f6f0 100%); }
+  #preview svg { display: block; width: 100%; height: clamp(460px, 68vh, 790px); }
+  #preview[data-cutaway] { cursor: default; touch-action: auto; }
+  #preview.dragging, #preview.dragging path[data-muscle-id] { cursor: grabbing; user-select: none; }
+  .depth-legend { background: #f1f6f4; border-top: 1px solid var(--line); color: #284854;
+    padding: 8px 14px; font-size: 12px; }
+  #preview g:not([fill="none"]) > path[data-muscle-id] { cursor: pointer; }
+  #preview path[data-muscle-id]:hover { filter: brightness(1.12); }
+  .status { border-top: 1px solid var(--line); padding: 11px 14px; font-size: 12px; min-height: 37px;
+    color: var(--muted); background: #fafbf7; }
+  .status[data-error] { color: #8c3029; }
+  .highlight-top { padding: 14px 15px 12px; border-bottom: 1px solid var(--line); display: flex;
+    justify-content: space-between; align-items: center; gap: 8px; }
+  .mini { padding: 6px 8px; font-size: 12px; }
+  .list { padding: 0 14px; max-height: 52vh; overflow: auto; overscroll-behavior: contain; }
+  .muscle-row { min-width: 0; padding: 10px 0; border-bottom: 1px solid #e8ece4; }
+  .muscle-row:last-child { border-bottom: none; }
+  .muscle-row:focus-within { background: #f5f8f2; }
+  .row-top { display: grid; grid-template-columns: 27px minmax(0,1fr) auto; align-items: center; gap: 8px; }
+  .row-top input[type="color"] { width: 26px; height: 25px; padding: 2px; cursor: pointer; }
+  .muscle-title { min-width: 0; font-size: 13px; font-weight: 650; margin: 0; }
+  .muscle-side { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .remove { border: 0; padding: 2px 6px; font-size: 17px; font-weight: 550; background: transparent; color: #56686d; }
+  .row-range { margin: 5px 2px 0 35px; display: grid; grid-template-columns: 1fr 38px; gap: 9px; align-items: center; }
+  .row-range input { margin: 0; }
+  .row-range output { text-align: right; font-size: 12px; color: var(--muted); }
+  .show-cutaway { margin: 7px 0 0 35px; padding: 4px 7px; font-size: 11px; }
+  .empty { padding: 10px 0; color: var(--muted); font-size: 13px; }
+  .list-actions { padding: 10px 14px 0; display: flex; gap: 7px; border-top: 1px solid var(--line); }
+  .json { margin: 12px 14px 14px; }
+  textarea { width: 100%; display: block; min-height: 190px; padding: 8px; margin: 9px 0;
+    font: 11px/1.5 ui-monospace, monospace; resize: vertical; }
+  dialog { border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 12px;
+    padding: 0; width: min(510px, calc(100vw - 24px)); box-shadow: 0 18px 70px #11261836; }
+  dialog::backdrop { background: #172f3b63; }
+  .dialog-top { padding: 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .search { padding: 0 15px 13px; display: flex; flex-direction: column; gap: 7px; }
+  .search input { padding: 9px 10px; width: 100%; }
+  #results { padding: 0 15px; max-height: min(49vh,380px); overflow: auto; }
+  .result { display: block; width: 100%; text-align: left; border-color: transparent; border-bottom-color: #e8ece4;
+    background: transparent; border-radius: 0; padding: 7px; }
+  .result[aria-pressed=true] { background: #e9f2ec; }
+  .credits { max-width: 1470px; margin: 0 auto; padding: 0 26px 14px; color: var(--muted); font-size: 11px; }
+  .credits a { color: inherit; text-underline-offset: 2px; }
+  .dialog-extra { margin: 12px 15px; font-size: 11px; color: var(--muted); }
+  @media (max-width: 1100px) { main { grid-template-columns: 195px minmax(270px,1fr) 285px; gap: 11px; padding: 14px; } }
+  @media (max-width: 850px) { main { grid-template-columns: minmax(175px, .55fr) minmax(0,1fr); }
+    .stage { grid-column: 2; grid-row: 1 / span 2; } .selections { grid-column: 1; } }
+  @media (max-width: 560px) { .bar { padding: 13px; } .bar button { padding: 6px 8px; font-size: 11px; }
+    main { grid-template-columns: minmax(0, 1fr); padding: 9px; }
+    .stage { grid-column: 1; grid-row: 1; grid-template-rows: auto minmax(325px,1fr) auto; }
+    #preview svg { height: min(460px,56vh); } .selections { grid-row: 2; } .list { max-height: 48vh; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="bar"><h1>Anatomy Studio</h1>
+    <div class="actions"><button id="save-config" type="button" disabled>Save settings</button>
+      <button class="primary" id="export" type="button" disabled>Download SVG</button></div>
+  </div>
+</header>
+<main>
+  <aside class="panel panel-body" aria-label="Figure controls">
+    <section class="section">
+      <h2>Figure</h2>
+      <div class="fields">
+        <label class="field">Body<select id="body"><option value="female">Female</option><option value="male">Male</option></select></label>
+        <label class="field">Framing<select id="framing">
+          <option value="cutaway" disabled hidden>Regional</option>
+          <option value="full_body">Full body</option><option value="torso">Torso</option><option value="upper_body">Upper body</option>
+          <option value="arm_left">Left arm</option><option value="arm_right">Right arm</option><option value="legs">Legs</option>
+        </select></label>
+        <label class="field wide">Angle<select id="angle"></select></label>
+        <label class="field wide">Depth<select id="depth"><option value="ghost">Translucent cover</option><option value="cutaway">Cutaway</option><option value="none">Surface</option></select></label>
+        <label class="check wide"><input id="auto-frame" type="checkbox"> Fit highlighted muscles</label>
+      </div>
+      <div id="region-focus">
+        <label class="field">Isolate region<select id="isolate">
+          <option value="off">Off</option><option value="auto">From highlights</option>
+        </select></label>
+        <details id="isolation-options" hidden><summary>Isolation options</summary>
+          <div class="fields">
+            <label class="check"><input id="hide-head" type="checkbox"> Hide head</label>
+            <label class="check"><input id="hide-arms" type="checkbox"> Hide arms</label>
+            <label class="check wide"><input id="show-pairs" type="checkbox"> Show both matching limbs</label>
+          </div>
+        </details>
+      </div>
+      <label class="range" id="ghost-control"><span>Cover opacity</span><output id="ghost-value" for="ghost-opacity"></output>
+        <input id="ghost-opacity" type="range" min="0" max="1" step=".02" value=".28"></label>
+      <label class="range" id="highlighted-control"><span>Highlighted cover</span><output id="highlighted-value" for="highlighted-opacity"></output>
+        <input id="highlighted-opacity" type="range" min="0" max="1" step=".02" value=".28"></label>
+      <label class="range"><span>Zoom</span><output id="zoom-value" for="zoom"></output>
+        <input id="zoom" type="range" min=".5" max="2.5" step=".05" value="1"></label>
+    </section>
+    <section class="section">
+      <h2>Appearance</h2>
+      <div class="fields">
+        <label class="field wide">Palette<select id="palette"><option value="navy">Navy and coral</option><option value="warm">Gray and peach</option></select></label>
+        <label class="field wide">Inactive muscle detail<select id="detail"><option value="major">Major regions</option><option value="hidden">Hidden</option><option value="all">All regions</option></select></label>
+      </div>
+      <label class="range"><span>Rounding</span><output id="rounding-value" for="rounding"></output>
+        <input id="rounding" type="range" min="0" max="1" step=".025" value="1"></label>
+      <label class="range"><span>Gap width</span><output id="gap-value" for="gap"></output>
+        <input id="gap" type="range" min="0" max="12" step=".5" value="4"></label>
+      <details>
+        <summary>SVG settings</summary>
+        <div class="fields">
+          <label class="field">Width <input id="canvas-width" type="number" min="1" max="16384" step="1" value="700"></label>
+          <label class="field">Height <input id="canvas-height" type="number" min="1" max="16384" step="1" value="980"></label>
+          <label class="field wide">Path decimals <input id="precision" type="number" min="0" max="6" step="1" value="3"></label>
+          <label class="check wide"><input id="expose-pectoral" type="checkbox"> Expose pectoral origin</label>
+        </div>
+      </details>
+    </section>
+    <section class="section">
+      <h2>Grouping</h2>
+      <div class="fields">
+        <label class="field wide">Group<select id="group"></select></label>
+        <label class="field wide">Subdivision<select id="grouping">
+          <option value="default">Atlas default</option><option value="united">United</option><option value="separated">Separated</option>
+        </select></label>
+      </div>
+    </section>
+  </aside>
+
+  <figure class="stage" style="margin:0">
+    <figcaption class="stage-header">
+      <div><h2 id="view-title">Female · Front</h2><p class="caption" id="view-caption">Illustrative female atlas</p></div>
+      <button class="mini" id="load-view" type="button">Load view JSON</button>
+      <input type="file" id="view-file" accept=".json,application/json" hidden>
+    </figcaption>
+    <div id="preview" aria-label="Anatomical preview. Drag or use the left and right arrow keys to rotate." tabindex="0"></div>
+    <div id="depth-legend" class="depth-legend" hidden>Translucent shapes show muscles over a highlighted deeper muscle.</div>
+    <div class="status" id="status" role="status" aria-live="polite">Loading view…</div>
+  </figure>
+
+  <aside class="panel selections" aria-label="Muscle highlights">
+    <div class="highlight-top"><div><h2>Highlights</h2><p id="highlight-count" class="caption"></p></div>
+      <button class="mini primary" id="add" type="button">+ Add muscle</button></div>
+    <div id="highlights" class="list"></div>
+    <div class="list-actions"><button class="mini" id="reset" type="button">Reset highlights</button>
+      <button class="mini" id="clear" type="button">Clear all</button></div>
+    <details class="json"><summary>Configuration JSON</summary>
+      <textarea id="config" aria-label="Configuration JSON" spellcheck="false"></textarea>
+      <button class="mini" id="apply" type="button">Apply JSON</button>
+    </details>
+  </aside>
+</main>
+<footer class="credits">Atlas geometry from <a href="https://github.com/slfresh/fitmitwith-anatomy-atlas">Fit Mit With</a>,
+  <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> and
+  <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>.
+  Adapted assets under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
+<dialog id="picker" aria-labelledby="picker-title">
+  <form method="dialog" class="dialog-top"><h2 id="picker-title">Add muscles</h2><button value="close">Done</button></form>
+  <label class="search">Search muscles<input type="search" id="search" placeholder="Name, side, or muscle ID" autocomplete="off"></label>
+  <div id="results"></div><p class="dialog-extra" id="result-count"></p>
+</dialog>
+<script id="view-data" type="application/json">@@VIEW_DATA@@</script>
+<script type="module">@@STUDIO_JS@@</script>
+</body>
+</html>
