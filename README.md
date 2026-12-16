@@ -1,6 +1,6 @@
 # Muscle Map SVG
 
-Highlight muscles in a browser, a React app, or a server-generated SVG. Choose from 42 precomputed views with separate regions, adjustable depth and close-ups. The JavaScript renderer works without a DOM or runtime dependencies. React is an optional peer.
+Highlight muscles in a browser, a React app, or a server-generated SVG. Choose from 42 views and highlight 150 muscle regions, including individual heads and segments. Select either side or both. The JavaScript renderer works without a DOM or runtime dependencies. React is an optional peer.
 
 <p align="center">
   <img width="30%" src="https://raw.githubusercontent.com/thomasmikava/muscle-map-svg/main/examples/front.svg" alt="Front view highlighting the chest and arms">
@@ -45,6 +45,8 @@ export function Back() {
 - Import `viewNames` for available angles. Browse `view.leaves` for labels, `view.ids` for selectors and `view.drawableIds` for muscles present at this angle.
 - Use intensities from 0 to 1 or `{intensity: 1, color: "#ff8244"}`. Unsided selectors highlight both sides.
 - In ghost mode, `ghost_opacity` controls foreground layers. `highlighted_opacity` keeps a selected covering muscle more visible. Use `opacity_by_id` for individual overrides.
+
+Need a different angle? [Compile a view from the repository](https://github.com/thomasmikava/muscle-map-svg/blob/main/docs/REFERENCE.md#compile-and-export-locally) with custom yaw and pitch. Load the generated JSON with `createView(data)`.
 
 Includes TypeScript declarations. Use Node 20.10+ or a modern browser or bundler with JSON import attributes. The optional React adapter requires React 18+.
 

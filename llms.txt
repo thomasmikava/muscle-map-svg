@@ -20,6 +20,8 @@ const svgText = view.render(config);
 
 ## Choosing inputs
 
+The atlas has 150 selectable muscle regions, including individual heads and segments. The 298 leaf IDs cover 148 left/right pairs and two midline regions. The eleven groups combine existing regions.
+
 - Use viewNames from muscle-map-svg to find angles. loadView(name) returns a Promise. For synchronous access use require("muscle-map-svg/views/male-front").getView().
 - Find selectors in view.ids. view.catalog.selectors maps selectors and aliases to muscle or group IDs. Expand view.catalog.groups recursively. Match leaf IDs with view.leaves for labels, side and cutaway. Left and right refer to the figure.
 - Check view.drawableIds for leaf IDs present at any depth. Try another angle or a named cutaway if missing. A present muscle can be hidden by other layers. Ghost mode reveals eligible deeper targets. Use internal_muscles.opacity_by_id for specific coverings.
@@ -27,6 +29,10 @@ const svgText = view.render(config);
 - Prefer view.mount(container, config) for DOM updates or view.drawing(config, {react: true}) for a tree of {name, attrs, children}. Each update takes a complete config.
 - In React 18+, import {Anatomy} from "muscle-map-svg/react" and use <Anatomy view="male-front" config={config} aria-label="Left arm" />. Pass a prepared view for SSR. onMuscleHover receives a muscle ID or null.
 - The atlas is illustrative. Preserve attribution and CC BY-SA 4.0 terms for distributed diagrams.
+
+## Custom angles
+
+The GitHub repository includes the compiler and the fixed-pose models. After `uv sync --locked --python 3.12`, run `uv run muscle-map-svg compile --sex female --yaw 31 --pitch 12 -o custom.json`. Import `createView` from `muscle-map-svg/core` and pass the parsed JSON. Use `parseView` for JSON text.
 
 ## Links
 

@@ -20,7 +20,7 @@ const config = {
 const svgText = view.render(config);
 ~~~
 
-In a browser, mount the drawing once and update its colors or pose settings in place. Each update accepts a complete configuration.
+In a browser, mount the drawing once and update its colors or framing in place. Each update accepts a complete configuration.
 
 ~~~js
 const figure = view.mount(document.querySelector("#figure"), config);
@@ -155,6 +155,16 @@ uv run --offline --no-sync muscle-map-svg compile --sex female --yaw 27.5 --pitc
 uv run --offline --no-sync muscle-map-svg compile --sex female --preset pelvic_floor -o female-pelvic-floor.json
 uv run --offline --no-sync muscle-map-svg render examples/chest.json --view female-custom.json -o chest.svg
 uv run --offline --no-sync muscle-map-svg catalog --sex female
+~~~
+
+To render your custom projection in JavaScript, pass the generated data to the runtime. A prepared view also works as the `view` prop on `Anatomy`.
+
+~~~js
+import {createView} from "muscle-map-svg/core";
+import projection from "./female-custom.json" with {type: "json"};
+
+const custom = createView(projection);
+const svg = custom.render({highlights: {biceps: 1}});
 ~~~
 
 Regenerate the published projections or compare them byte for byte without changing the committed files. Both commands run from the repository root. Add, for example, `--sex male --preset front` to work on just one view.
